@@ -1,0 +1,17 @@
+{
+    "name": "ibnufatkhan/telegram-drive",
+    "description": "Use Telegram as your personal cloud storage",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "vlucas/phpdotenv": "^5.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "TelegramDrive\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}
