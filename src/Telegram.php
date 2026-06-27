@@ -4,11 +4,26 @@ namespace TelegramDrive;
 
 class Telegram
 {
+    private string $token;
     private string $apiUrl;
 
     public function __construct(string $token)
     {
+        $this->token  = $token;
         $this->apiUrl = "https://api.telegram.org/bot{$token}/";
+    }
+
+    public function getFile(string $fileId): array
+    {
+        return $this->request('getFile', ['file_id' => $fileId]);
+    }
+
+    public function getDownloadUrl(string $fileId): ?string
+    {
+        $res = $this->getFile($fileId);
+        if (!($res['ok'] ?? false)) return null;
+        $path = $res['result']['file_path'] ?? '';
+        return "https://api.telegram.org/file/bot{$this->token}/{$path}";
     }
 
     public function request(string $method, array $params = []): array

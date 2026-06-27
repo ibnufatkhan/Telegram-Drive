@@ -50,26 +50,31 @@ class Database
         return (int) $this->pdo->lastInsertId();
     }
 
-    public function getFiles(int $userId, int $page = 1, int $perPage = 5): array
+    public function getFiles(int $userId, int $page = 1, int $perPage = 5, ?string $type = null): array
     {
-        $offset = ($page - 1) * $perPage;
+        $offset     = ($page - 1) * $perPage;
+        $typeClause = $type ? 'AND file_type = :type' : '';
         $stmt = $this->pdo->prepare("
             SELECT * FROM files
-            WHERE user_id = :user_id
+            WHERE user_id = :user_id {$typeClause}
             ORDER BY created_at DESC
             LIMIT :limit OFFSET :offset
         ");
         $stmt->bindValue(':user_id', $userId);
+        if ($type) $stmt->bindValue(':type', $type);
         $stmt->bindValue(':limit',   $perPage, \PDO::PARAM_INT);
         $stmt->bindValue(':offset',  $offset,  \PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll();
     }
 
-    public function countFiles(int $userId): int
+    public function countFiles(int $userId, ?string $type = null): int
     {
-        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM files WHERE user_id = :user_id");
-        $stmt->execute([':user_id' => $userId]);
+        $typeClause = $type ? 'AND file_type = :type' : '';
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM files WHERE user_id = :user_id {$typeClause}");
+        $params = [':user_id' => $userId];
+        if ($type) $params[':type'] = $type;
+        $stmt->execute($params);
         return (int) $stmt->fetchColumn();
     }
 
